@@ -11,10 +11,14 @@ class BaseClient:
     def __init__(self, base_url: str | None = None) -> None:
         self.base_url = (base_url or os.getenv("API_BASE_URL", "https://reqres.in/api")).rstrip("/")
         self.session = Session()
-        self.session.headers.update({
+        headers = {
             "Content-Type": "application/json",
             "Accept": "application/json",
-        })
+        }
+        api_key = os.getenv("REQRES_API_KEY")
+        if api_key:
+            headers["x-api-key"] = api_key
+        self.session.headers.update(headers)
 
     def _url(self, path: str) -> str:
         return f"{self.base_url}/{path.lstrip('/')}"
